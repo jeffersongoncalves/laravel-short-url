@@ -173,9 +173,9 @@ class LaravelShortUrlServiceProvider extends PackageServiceProvider
         // is turned off manually.
         $this->app->booted(fn () => $this->loadRoutesFrom(__DIR__.'/../routes/web.php'));
 
-        $this->app->booted(function (): void {
-            $schedule = $this->app->make(Schedule::class);
-
+        // Hooked on resolve, not made here: building the scheduler on every web
+        // request is wasted work, only `schedule:*` commands need it.
+        $this->app->booted(fn () => $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             if (config('short-url.tracking.counter_buffering', false)) {
                 $schedule->command(SyncCountersCommand::class)->everyMinute();
             }
@@ -200,6 +200,6 @@ class LaravelShortUrlServiceProvider extends PackageServiceProvider
             if (config('short-url.scheduling.send_scheduled_reports.enabled', true)) {
                 $schedule->command(SendScheduledReportsCommand::class)->daily();
             }
-        });
+        }));
     }
 }
