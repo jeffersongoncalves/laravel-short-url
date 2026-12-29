@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.3.1](https://github.com/jeffersongoncalves/laravel-short-url/compare/5.3.0...5.3.1) - 2026-12-29
+
+### What's Changed
+
+- Performance: the package no longer builds Laravel's scheduler on every request. Its commands are registered only when the scheduler is used, and their config toggles and frequencies are unchanged.
+
+**Full Changelog**: https://github.com/jeffersongoncalves/laravel-short-url/compare/5.3.0...5.3.1
+
 ## [5.3.0](https://github.com/jeffersongoncalves/laravel-short-url/compare/5.2.6...5.3.0) - 2026-11-13
 
 Behavior change for multi-tenant installs (#48): with tenancy enabled and a current tenant, StatsAggregator::forShortUrls(null) and VisitRepository::aggregateMany(null) now aggregate only that tenant's links instead of every tenant's. Historical daily_stats are filtered via a tenant-scoped subquery (no bound ids), live visits via tenant_id, in both the Eloquent and ClickHouse repositories. With tenancy disabled or no current tenant, null keeps its site-wide meaning. Same code as 5.2.6, released as a minor version because of the behavior change.
@@ -380,7 +388,7 @@ ApiKey::factory() threw class-not-found for a real consumer (a Filament plugin s
 
 Fix: Model::factory() threw class-not-found outside this package's own tests.
 
-Every HasFactory model relied solely on Factory::guessFactoryNamesUsing() registered in tests/TestCase.php — a test-only hook, invisible to any real consumer (a Filament plugin, a seeder, tinker). Laravel's default resolver assumes the App\Models convention and never matches a package namespace, so ShortUrl::factory() (and the other 8 factory-backed models) failed for anyone outside this repo's own test suite.
+Every HasFactory model relied solely on Factory::guessFactoryNamesUsing() registered in tests/TestCase.php — a test-only hook, invisible to any real consumer (a Filament plugin, a seeder, tinker). Laravel's default resolver assumes the App\\Models convention and never matches a package namespace, so ShortUrl::factory() (and the other 8 factory-backed models) failed for anyone outside this repo's own test suite.
 
 Fixed with newFactory() on each of the 9 HasFactory models — the standard, conflict-free mechanism (a global override would risk clobbering a host app's own factory resolution).
 
@@ -399,7 +407,7 @@ Enforceable UTM campaign tagging and a ready-to-use short_url in the API.
 
 - ShortUrl.utm_source/medium/campaign/term/content are now live: attached to the destination on redirect (BuildFinalUrl, honoring strip_utm_from_destination) and used as the default attribution on a visit whenever the click itself carries no utm_* (DispatchTracking) — a link generated for one channel stays correctly attributed even if whoever shares it doesn't append query params.
 - UtmTemplate is now usable as a reusable campaign preset: ShortUrlBuilder::utmTemplate()/utm()/customDomain(); ShortUrlManager applies a template's non-null fields as defaults under explicit attributes.
-- short-url.utm.required (e.g. ['utm_medium']) makes ShortUrlManager reject creating or updating a link that doesn't declare those fields — enforced once in the manager, so it holds across the facade, builder, REST API, and every importer.
+- short-url.utm.required (e.g. \['utm_medium'\]) makes ShortUrlManager reject creating or updating a link that doesn't declare those fields — enforced once in the manager, so it holds across the facade, builder, REST API, and every importer.
 - ShortUrl::fullUrl() builds the ready-to-share link. ShortUrlResource now returns it as short_url, plus custom_domain_id and utm_*; LinkController's create/update/bulk validation now accepts all of them.
 - Fix: ShortUrlManager::resolve($key, $host) now actually uses $host to scope resolution to a custom domain.
 - Docs: README and the Laravel Boost skill/guideline updated to match.
